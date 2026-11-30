@@ -16,6 +16,8 @@ from mne_mcp.config import get_results_dir, get_timeout
 
 SERVER_KEY = "mne"
 DEFAULT_CLIENTS = ("claude", "codex", "psyclaw", "opencode")
+# Clients that load MNE skills from the server itself (skill:// resources or SEP-2640) instead of a copy.
+SERVER_SKILL_CLIENTS = frozenset({"psyclaw"})
 
 
 def select_clients(value: str) -> list[str]:
@@ -508,10 +510,17 @@ def configure_clients(clients, with_skills: bool = True) -> dict:
             / "opencode"
             / "skills",
         }
-        installs = [install_skills(destinations[c]) for c in clients]
+        # Clients that read skills from the server (MCP skill:// resources / SEP-2640) get no copy:
+        # the server serves the bundled skills, so they stay in step with the server's version.
+        installs = [
+            install_skills(destinations[c])
+            for c in clients
+            if c not in SERVER_SKILL_CLIENTS
+        ]
         skills = {
-            "installed": list(SKILL_NAMES),
+            "installed": list(SKILL_NAMES) if installs else [],
             "dest": ", ".join(r["dest"] for r in installs),
+            "served_by_server": [c for c in clients if c in SERVER_SKILL_CLIENTS],
             "error": None,
         }
     agents = install_agents() if with_skills and "claude" in clients else None

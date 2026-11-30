@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Serve the bundled skills over MCP: every skill folder as `skill://<name>/…` resources (SKILL.md and
+  its references), and the SEP-2640 skills extension (`skills/list`, `skills/get`) where fastmcp
+  provides it. A client that reads skills from the server always gets the ones matching its version.
+- `configure` no longer copies the skills into PsyClaw's skills folder, since PsyClaw reads them from
+  the server. Claude Code, Codex and OpenCode still get a copy; they do not read skills from MCP servers.
+
 ## 0.4.4 - 2026-09-21
 
 - Mark the asynchronous connection checks explicitly so the full test suite

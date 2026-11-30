@@ -57,6 +57,39 @@ async def server_lifespan(server: FastMCP):
 
 mcp = FastMCP("MNE", lifespan=server_lifespan)
 
+
+def _register_bundled_skills(server: FastMCP) -> bool:
+    """Serve the bundled MNE skills over MCP (SEP-2640 skills, also plain skill:// resources).
+
+    A client reads them from the server it is connected to, so they always match this server's
+    version and no copy has to be installed into each agent's skills folder. Needs fastmcp's skills
+    providers (fastmcp 4.x); with an older fastmcp the server runs without them.
+    """
+    from .claude_config import get_skills_source_dir
+
+    source = get_skills_source_dir()
+    if source is None:
+        return False
+    try:
+        from fastmcp.server.providers.skills import SkillsDirectoryProvider
+    except ImportError:
+        return False
+    try:
+        provider = SkillsDirectoryProvider(source, supporting_files="resources", experimental_skills=True)
+    except TypeError:  # fastmcp without SEP-2640 discovery: resources only
+        provider = SkillsDirectoryProvider(source, supporting_files="resources")
+    server.add_provider(provider)
+    try:  # SEP-2640 methods (skills/list, skills/get) for clients that speak the extension
+        from fastmcp.skills.extension import SkillsExtension
+
+        server.add_extension(SkillsExtension(providers=[provider]))
+    except Exception:  # noqa: BLE001 - older fastmcp, or a server setup the extension does not support
+        pass
+    return True
+
+
+SKILLS_SERVED = _register_bundled_skills(mcp)
+
 # Matplotlib's pyplot figure registry and the single shared Session are global,
 # mutable state. Serialize all execution so overlapping tool calls can't cross-
 # capture figures or race on session objects. (MNE steps are CPU-bound and the
