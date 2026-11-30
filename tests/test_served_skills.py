@@ -7,7 +7,9 @@ import pytest
 from mne_mcp import server
 
 
-@pytest.mark.skipif(not server.SKILLS_SERVED, reason="this fastmcp has no skills providers")
+@pytest.mark.skipif(
+    not server.SKILLS_SERVED, reason="this fastmcp has no skills providers"
+)
 def test_bundled_skills_are_resources():
     from fastmcp import Client
 

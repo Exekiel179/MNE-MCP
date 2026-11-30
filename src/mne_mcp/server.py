@@ -75,7 +75,9 @@ def _register_bundled_skills(server: FastMCP) -> bool:
     except ImportError:
         return False
     try:
-        provider = SkillsDirectoryProvider(source, supporting_files="resources", experimental_skills=True)
+        provider = SkillsDirectoryProvider(
+            source, supporting_files="resources", experimental_skills=True
+        )
     except TypeError:  # fastmcp without SEP-2640 discovery: resources only
         provider = SkillsDirectoryProvider(source, supporting_files="resources")
     server.add_provider(provider)

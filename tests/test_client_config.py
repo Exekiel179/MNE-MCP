@@ -158,9 +158,19 @@ def test_all_clients_selection():
 def test_psyclaw_gets_no_skill_copy(tmp_path, monkeypatch):
     """PsyClaw reads the skills from the server, so the installer copies none into ~/.psyclaw/skills."""
     copied = []
-    monkeypatch.setattr(cc, "install_skills", lambda dest=None: copied.append(dest) or {"dest": str(dest)})
-    monkeypatch.setattr(cc, "configure_psyclaw", lambda path=None: {"client": "psyclaw", "status": "ok"})
-    monkeypatch.setattr(cc, "configure_codex", lambda path=None: {"client": "codex", "status": "ok"})
+    monkeypatch.setattr(
+        cc,
+        "install_skills",
+        lambda dest=None: copied.append(dest) or {"dest": str(dest)},
+    )
+    monkeypatch.setattr(
+        cc,
+        "configure_psyclaw",
+        lambda path=None: {"client": "psyclaw", "status": "ok"},
+    )
+    monkeypatch.setattr(
+        cc, "configure_codex", lambda path=None: {"client": "codex", "status": "ok"}
+    )
     out = cc.configure_clients(["psyclaw", "codex"], with_skills=True)
     assert all("psyclaw" not in str(dest) for dest in copied)
     assert len(copied) == 1

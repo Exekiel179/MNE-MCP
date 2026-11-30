@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.5.0 - 2026-11-30
 
 - Serve the bundled skills over MCP: every skill folder as `skill://<name>/…` resources (SKILL.md and
   its references), and the SEP-2640 skills extension (`skills/list`, `skills/get`) where fastmcp
