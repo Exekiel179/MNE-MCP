@@ -52,7 +52,8 @@ def test_package_setup_registers_and_verifies(tmp_path):
     assert result.returncode == 0, result.stderr
     entry = json.loads((tmp_path / ".psyclaw/mcp/mne.json").read_text())
     assert entry["args"] == ["-m", "mne_mcp", "serve", "--transport", "stdio"]
-    assert len(list((tmp_path / ".psyclaw/skills").glob("*/SKILL.md"))) == 14
+    # PsyClaw reads the skills from the server (0.5.0), so setup copies none.
+    assert not list((tmp_path / ".psyclaw/skills").glob("*/SKILL.md"))
     verified = run_module("verify", "--client", "psyclaw")
     assert verified.returncode == 0, verified.stderr
     assert json.loads(verified.stdout)["connected"] is True

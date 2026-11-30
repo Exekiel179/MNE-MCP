@@ -81,11 +81,13 @@ def _register_bundled_skills(server: FastMCP) -> bool:
     except TypeError:  # fastmcp without SEP-2640 discovery: resources only
         provider = SkillsDirectoryProvider(source, supporting_files="resources")
     server.add_provider(provider)
-    try:  # SEP-2640 methods (skills/list, skills/get) for clients that speak the extension
+    # SEP-2640 methods (skills/list, skills/get) for clients that speak the extension; an older
+    # fastmcp, or a server setup the extension does not support, keeps the resources only.
+    try:
         from fastmcp.skills.extension import SkillsExtension
 
         server.add_extension(SkillsExtension(providers=[provider]))
-    except Exception:  # noqa: BLE001 - older fastmcp, or a server setup the extension does not support
+    except Exception:  # noqa: BLE001
         pass
     return True
 

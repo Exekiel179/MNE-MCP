@@ -119,10 +119,10 @@ def test_psyclaw_registration_and_skills(tmp_path, monkeypatch):
     assert "ANTHROPIC_API_KEY" not in entry["env"]
     assert "mcpServers" not in entry
     assert result["agents"] is None
-    assert set(result["skills"]["installed"]) == set(cc.SKILL_NAMES)
-    assert (
-        path.parent.parent / "skills/mne-analyst/references/environment.md"
-    ).is_file()
+    # PsyClaw reads the skills from the server (0.5.0): no copy in ~/.psyclaw/skills.
+    assert result["skills"]["installed"] == []
+    assert result["skills"]["served_by_server"] == ["psyclaw"]
+    assert not (path.parent.parent / "skills/mne-analyst").exists()
 
 
 def test_psyclaw_preserves_custom_settings_and_backups(tmp_path):
